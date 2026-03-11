@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+python-chess
+torch
+huggingface_hub
+pydantic
