@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import logging
+import os
 
 from chess_engine import ChessEngine
 from ai_model import ChessAI
@@ -11,18 +12,25 @@ logging.basicConfig(level=logging.INFO)
 
 app = FastAPI(title="Chess AI API")
 
-# Enable CORS for frontend requests
+# CORS — allow the Render frontend URL and localhost for development
+allowed_origins = [
+    "http://localhost:5173",
+    "http://localhost:4173",
+]
+frontend_url = os.environ.get("FRONTEND_URL")
+if frontend_url:
+    allowed_origins.append(frontend_url.rstrip("/"))
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"], # For development, allow all
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 engine = ChessEngine()
-# Note: You can change the repo_id to your actual HuggingFace repository later
-ai_agent = ChessAI(repo_id="your-hf-username/chess-rl-model", filename="model.pt")
+ai_agent = ChessAI(repo_id="Manish-0608/chess-model", filename="model.pt")
 
 class MoveRequest(BaseModel):
     move: str
